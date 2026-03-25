@@ -739,6 +739,23 @@ def test_tuple_rich_repr_default() -> None:
     assert pretty_repr(Foo()) == "Foo()"
 
 
+def test_multiline_repr_indentation() -> None:
+    """Regression test for https://github.com/Textualize/rich/issues/2073"""
+
+    class MultilineRepr:
+        def __repr__(self) -> str:
+            return "Foo(\n    bar=1,\n    baz=2\n)"
+
+    result = pretty_repr({"obj": MultilineRepr()}, max_width=20)
+    assert result == """\
+{
+    'obj': Foo(
+               bar=1,
+               baz=2
+           )
+}"""
+
+
 def test_dataclass_no_attribute() -> None:
     """Regression test for https://github.com/Textualize/rich/issues/3417"""
     from dataclasses import dataclass, field

@@ -551,11 +551,20 @@ class _Line:
 
     def __str__(self) -> str:
         if self.last:
-            return f"{self.whitespace}{self.text}{self.node or ''}"
+            result = f"{self.whitespace}{self.text}{self.node or ''}"
         else:
-            return (
-                f"{self.whitespace}{self.text}{self.node or ''}{self.suffix.rstrip()}"
+            result = f"{self.whitespace}{self.text}{self.node or ''}{self.suffix.rstrip()}"
+        if "\n" in result:
+            node = self.node
+            indent_width = len(self.whitespace) + cell_len(self.text)
+            if node and node.key_repr:
+                indent_width += cell_len(node.key_repr) + cell_len(node.key_separator)
+            continuation = " " * indent_width
+            result = "\n".join(
+                line if i == 0 else continuation + line
+                for i, line in enumerate(result.splitlines())
             )
+        return result
 
 
 def _is_namedtuple(obj: Any) -> bool:
